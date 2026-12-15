@@ -1,0 +1,23 @@
+RC low-pass: 1k vs 2k (R1), 1 pF
+V1 in 0 DC 0 AC 1 PULSE(0 1 1n 10p 10p 5n 10n)
+R1 in out 1k
+C1 out 0 1p
+.control
+* --- R1 = 1k ---
+tran 10p 20n
+write rc_tran_1k.raw v(out) v(in)
+dc V1 0 1 0.05
+write rc_dc_1k.raw v(out)
+ac dec 20 1meg 10g
+write rc_ac_1k.raw v(out) v(in)
+* --- R1 = 2k ---
+alter R1 = 2k
+tran 10p 20n
+write rc_tran_2k.raw v(out) v(in)
+dc V1 0 1 0.05
+write rc_dc_2k.raw v(out)
+ac dec 20 1meg 10g
+write rc_ac_2k.raw v(out) v(in)
+quit
+.endc
+.end

@@ -1,0 +1,20 @@
+* d_cosim: the first transition of one output bit is not delivered to ngspice
+* Digital block: 13-bit "walking one" shift register (walk_s13.v), 13 scalar outputs q12..q0.
+* Each output bit rises in its own clock cycle (q0 at ~3.07 ns, q1 at ~23.07 ns, ... q12 at ~243.07 ns)
+* Build the shared library first:   ngspice vlnggen walk_s13.v     (or: bash build_cosim.sh walk_s13.v)
+* Run:                              ngspice -b walk_s13.cir
+Vclk clk_a 0 PULSE(0 3.3 1n 100p 100p 10n 20n)
+Vrst rst_a 0 0
+Ven  en_a  0 3.3
+.tran 0.1n 320n
+.control
+run
+eprvcd clk_d rst_d en_d q12 q11 q10 q9 q8 q7 q6 q5 q4 q3 q2 q1 q0 > dig.vcd
+.endc
+Abr_in [clk_a rst_a en_a] [clk_d rst_d en_d] adcb
+Acnt [clk_d rst_d en_d]
++ [q12 q11 q10 q9 q8 q7 q6 q5 q4 q3 q2 q1 q0]
++ null walk_s13
+.model adcb adc_bridge(in_low=1.65 in_high=1.65 rise_delay=1n fall_delay=1n)
+.model walk_s13 d_cosim simulation="./walk_s13.so"
+.end

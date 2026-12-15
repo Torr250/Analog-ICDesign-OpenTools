@@ -1,0 +1,71 @@
+** sch_path: /foss/designs/gf180mcuD/analog/cosim/TB_cosim_counter_thermo.sch
+**.subckt TB_cosim_counter_thermo
+Vclk clk_a 0 PULSE(0 3.3 1n 100p 100p 10n 20n)
+Vrst1 rst_a 0 PULSE(0 3.3 45n 100p 100p 100n 2)
+Ven en_a 0 3.3
+R1 a0 vo 1k
+R2 a1 vo 1k
+R3 a2 vo 1k
+R4 a3 vo 1k
+R5 vo 0 1k
+C1 vo 0 1p
+R6 a4 vo 1k
+R7 a5 vo 1k
+R8 a6 vo 1k
+R9 a7 vo 1k
+R10 a8 vo 1k
+R11 a9 vo 1k
+R12 a10 vo 1k
+R13 a11 vo 1k
+R14 a12 vo 1k
+R15 a13 vo 1k
+R16 a14 vo 1k
+**** begin user architecture code
+
+
+* Contador Verilog (d_cosim) controlando un nodo analogico
+.tran 0.1n 400n
+.control
+run
+write TB_cosim_counter_thermo_pad.raw vo clk_a rst_a d0 d1 d2 d3 a0 a1 a2 a3 a4 a14
+eprvcd clk_d rst_d en_d pad0 pad1 pad2 pad3 count3 count2 count1 count0 thermo14 thermo13 thermo12 thermo11 thermo10 thermo9 thermo8 thermo7 thermo6 thermo5 thermo4 thermo3 thermo2 thermo1 thermo0 > dig.vcd
+.endc
+
+
+
+
+* Definicion de la interfaz analogico digital
+* Bridge in Analog -> Digital
+Abr_in
++ [clk_a rst_a en_a]
++ [clk_d rst_d en_d]
++  adcb
+
+* Top del dominio Digital
+Acnt
++ [clk_d rst_d en_d]
++ [pad0 pad1 pad2 pad3 count3 count2 count1 count0 thermo14 thermo13 thermo12 thermo11 thermo10
++  thermo9 thermo8 thermo7 thermo6 thermo5 thermo4
++  thermo3 thermo2 thermo1 thermo0]
++  null counter_thermo_pad_4b
+
+* Bridge out Digital-> Analogico
+Abr_out
++ [count3 count2 count1 count0 thermo14 thermo13 thermo12 thermo11 thermo10
++  thermo9 thermo8 thermo7 thermo6 thermo5 thermo4
++  thermo3 thermo2 thermo1 thermo0]
++ [d3 d2 d1 d0
++  a14 a13 a12 a11 a10
++  a9 a8 a7 a6 a5 a4 a3
++  a2 a1 a0]
++  dacb
+
+* Modelos de adc_bridge y dac_bridge
+.model adcb adc_bridge(in_low=1.65 in_high=1.65 rise_delay=1n fall_delay=1n)
+.model dacb dac_bridge(out_low=0 out_high=3.3 t_rise=1n t_fall=1n)
+.model counter_thermo_pad_4b d_cosim simulation="/counter_thermo_pad_4b.so"
+
+
+**** end user architecture code
+**.ends
+.end
